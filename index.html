@@ -1,0 +1,1600 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PDF إلى صور - للجوال</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.4.120/pdf.min.js"></script>
+    <script src="https://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        :root {
+            --primary: #4361ee;
+            --secondary: #3a0ca3;
+            --accent: #7209b7;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --success: #4cc9f0;
+            --danger: #f72585;
+            --gray: #6c757d;
+            --border: #e9ecef;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7ff;
+            color: var(--dark);
+            line-height: 1.6;
+            min-height: 100vh;
+            padding: 0;
+        }
+        
+        .container {
+            max-width: 100%;
+            margin: 0 auto;
+            background-color: white;
+            min-height: 100vh;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.05);
+        }
+        
+        header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 20px 15px;
+            text-align: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .logo {
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+        
+        h1 {
+            font-size: 1.4rem;
+            margin-bottom: 5px;
+            font-weight: 600;
+        }
+        
+        .subtitle {
+            font-size: 0.85rem;
+            opacity: 0.9;
+        }
+        
+        .main-content {
+            padding: 15px;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            border: 1px solid var(--border);
+        }
+        
+        .section-title {
+            font-size: 1.1rem;
+            color: var(--secondary);
+            margin-bottom: 15px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .section-title i {
+            font-size: 1.2rem;
+        }
+        
+        .upload-area {
+            border: 2px dashed var(--primary);
+            border-radius: 12px;
+            padding: 30px 15px;
+            text-align: center;
+            margin-bottom: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+            background-color: rgba(67, 97, 238, 0.03);
+        }
+        
+        .upload-area:hover {
+            background-color: rgba(67, 97, 238, 0.08);
+        }
+        
+        .upload-icon {
+            font-size: 42px;
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+        
+        .upload-text {
+            font-size: 1rem;
+            color: var(--dark);
+            margin-bottom: 5px;
+        }
+        
+        .upload-subtext {
+            font-size: 0.8rem;
+            color: var(--gray);
+        }
+        
+        .btn {
+            display: inline-block;
+            padding: 14px 20px;
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s;
+            text-align: center;
+            width: 100%;
+            box-shadow: 0 4px 6px rgba(67, 97, 238, 0.2);
+        }
+        
+        .btn:hover {
+            background-color: var(--secondary);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 8px rgba(67, 97, 238, 0.3);
+        }
+        
+        .btn-success {
+            background-color: var(--success);
+            box-shadow: 0 4px 6px rgba(76, 201, 240, 0.2);
+        }
+        
+        .btn-success:hover {
+            background-color: #3ab8dd;
+            box-shadow: 0 6px 8px rgba(76, 201, 240, 0.3);
+        }
+        
+        .btn-danger {
+            background-color: var(--danger);
+            box-shadow: 0 4px 6px rgba(247, 37, 133, 0.2);
+        }
+        
+        .btn-danger:hover {
+            background-color: #e01a6f;
+            box-shadow: 0 6px 8px rgba(247, 37, 133, 0.3);
+        }
+        
+        .btn-outline {
+            background-color: transparent;
+            border: 2px solid var(--primary);
+            color: var(--primary);
+            box-shadow: none;
+        }
+        
+        .btn-outline:hover {
+            background-color: rgba(67, 97, 238, 0.1);
+        }
+        
+        .btn-sm {
+            padding: 10px 15px;
+            font-size: 14px;
+        }
+        
+        .action-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-top: 15px;
+        }
+        
+        .image-container {
+            position: relative;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            margin-bottom: 15px;
+            background: white;
+        }
+        
+        .image-header {
+            background: linear-gradient(135deg, var(--secondary), var(--accent));
+            color: white;
+            padding: 12px 15px;
+            font-weight: 600;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .image-content {
+            padding: 15px;
+            display: flex;
+            justify-content: center;
+            background-color: #f8f9fa;
+            min-height: 200px;
+            position: relative;
+        }
+        
+        .image-content img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 30px 15px;
+        }
+        
+        .spinner {
+            border: 4px solid rgba(67, 97, 238, 0.2);
+            border-top: 4px solid var(--primary);
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 40px 15px;
+            color: var(--gray);
+        }
+        
+        .empty-icon {
+            font-size: 64px;
+            margin-bottom: 15px;
+            opacity: 0.5;
+        }
+        
+        .page-controls {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+            background-color: white;
+            padding: 12px 15px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+        
+        .page-info {
+            display: flex;
+            align-items: center;
+            font-weight: 600;
+            color: var(--secondary);
+        }
+        
+        .text-tools {
+            background-color: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+        
+        .form-group {
+            margin-bottom: 18px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--dark);
+            font-size: 0.95rem;
+        }
+        
+        input, textarea, select {
+            width: 100%;
+            padding: 14px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s;
+            background-color: #f8f9fa;
+        }
+        
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: var(--primary);
+            background-color: white;
+            box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.1);
+        }
+        
+        textarea {
+            height: 100px;
+            resize: vertical;
+        }
+        
+        .color-picker {
+            display: flex;
+            gap: 8px;
+            margin-top: 8px;
+        }
+        
+        .color-option {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            cursor: pointer;
+            border: 3px solid white;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            transition: all 0.2s;
+        }
+        
+        .color-option.active {
+            transform: scale(1.1);
+            box-shadow: 0 0 0 3px white, 0 0 0 5px var(--primary);
+        }
+        
+        .tools-panel {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .tool-btn {
+            flex: 1;
+            padding: 12px;
+            background-color: white;
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.85rem;
+        }
+        
+        .tool-btn.active {
+            background-color: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+        
+        .tool-icon {
+            font-size: 20px;
+        }
+        
+        .text-element, .signature-element {
+            position: absolute;
+            cursor: move;
+            user-select: none;
+            padding: 8px 12px;
+            border: 2px dashed transparent;
+            transition: all 0.2s;
+            border-radius: 8px;
+            background-color: transparent;
+            max-width: 200px;
+            word-wrap: break-word;
+            z-index: 10;
+        }
+        
+        .text-element {
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.1);
+            font-weight: normal; /* سماكة عادية */
+        }
+        
+        .signature-element {
+            padding: 0;
+            border: none;
+        }
+        
+        .signature-element img {
+            max-width: 150px;
+            max-height: 80px;
+            background-color: transparent;
+        }
+        
+        .text-element:hover, .signature-element:hover {
+            border-color: var(--primary);
+        }
+        
+        .element-controls {
+            position: absolute;
+            top: -32px;
+            right: 0;
+            background: var(--dark);
+            border-radius: 8px;
+            padding: 4px;
+            display: none;
+            z-index: 20;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+        }
+        
+        .text-element:hover .element-controls,
+        .signature-element:hover .element-controls {
+            display: flex;
+        }
+        
+        .element-controls button {
+            background: none;
+            border: none;
+            color: white;
+            cursor: pointer;
+            padding: 5px 8px;
+            font-size: 14px;
+            border-radius: 4px;
+            transition: background 0.2s;
+        }
+        
+        .element-controls button:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+        
+        .instructions {
+            background-color: rgba(67, 97, 238, 0.05);
+            border-right: 4px solid var(--primary);
+            padding: 15px;
+            margin-top: 20px;
+            border-radius: 8px;
+        }
+        
+        .instructions h3 {
+            margin-bottom: 10px;
+            color: var(--secondary);
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .instructions ol {
+            padding-right: 20px;
+        }
+        
+        .instructions li {
+            margin-bottom: 8px;
+            font-size: 0.85rem;
+            color: var(--dark);
+        }
+        
+        .tab-container {
+            display: flex;
+            background: #f1f3f9;
+            border-radius: 12px;
+            padding: 5px;
+            margin-bottom: 15px;
+        }
+        
+        .tab {
+            flex: 1;
+            padding: 12px;
+            text-align: center;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            color: var(--gray);
+        }
+        
+        .tab.active {
+            background: white;
+            color: var(--primary);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .signature-pad-container {
+            border: 2px dashed var(--border);
+            border-radius: 10px;
+            height: 150px;
+            margin-bottom: 15px;
+            background-color: white;
+            position: relative;
+            overflow: hidden;
+            touch-action: none;
+        }
+        
+        .signature-pad {
+            width: 100%;
+            height: 100%;
+            cursor: crosshair;
+            background-color: transparent;
+        }
+        
+        .signature-controls {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .signature-controls .btn {
+            flex: 1;
+        }
+        
+        .tab-content {
+            transition: opacity 0.3s;
+        }
+        
+        .pdf-options {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .pdf-preview {
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 15px;
+            background-color: #f8f9fa;
+            min-height: 100px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+        
+        .pdf-info {
+            background-color: rgba(67, 97, 238, 0.05);
+            border-radius: 8px;
+            padding: 15px;
+            font-size: 0.9rem;
+        }
+        
+        @media (min-width: 768px) {
+            .container {
+                max-width: 700px;
+                margin: 20px auto;
+                border-radius: 20px;
+                overflow: hidden;
+            }
+            
+            .action-buttons {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">📄</div>
+            <h1> كتابة والتوقيع على ملفPDF </h1>
+            <p class="subtitle"></p>
+        </header>
+        
+        <div class="main-content">
+            <div class="card">
+                <div class="section-title">
+                    <span>📤</span>
+                    <span>تحميل الملف</span>
+                </div>
+                
+                <div class="upload-area" id="uploadArea">
+                    <div class="upload-icon">📄</div>
+                    <p class="upload-text">انقر لتحميل ملف PDF</p>
+                    <p class="upload-subtext">أو اسحب الملف إلى هنا</p>
+                    <input type="file" id="pdfInput" accept=".pdf" style="display: none;">
+                </div>
+                
+                <div class="action-buttons">
+                    <button id="downloadAllBtn" class="btn btn-success" disabled>
+                        <span>💾</span> تحميل الصور
+                    </button>
+                    <button id="resetBtn" class="btn btn-danger" disabled>
+                        <span>🗑️</span> حذف الكل
+                    </button>
+                </div>
+            </div>
+            
+            <div class="loading" id="loadingIndicator">
+                <div class="spinner"></div>
+                <p>جاري تحويل PDF إلى صور...</p>
+            </div>
+            
+            <div class="text-tools hidden" id="textTools">
+                <div class="section-title">
+                    <span>✏️</span>
+                    <span>إضافة نص وتوقيع</span>
+                </div>
+                
+                <div class="tab-container">
+                    <div class="tab active" data-tab="addText">إضافة نص</div>
+                    <div class="tab" data-tab="addSignature">إضافة توقيع</div>
+                    <div class="tab" data-tab="moveElements">تحريك العناصر</div>
+                    <div class="tab" data-tab="downloadPdf">تحميل PDF</div>
+                </div>
+                
+                <!-- إضافة النص -->
+                <div id="addTextTab" class="tab-content">
+                    <div class="form-group">
+                        <label for="textInput">النص المراد إضافته</label>
+                        <textarea id="textInput" placeholder="اكتب النص الذي تريد إضافته إلى الصورة"></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="fontSize">حجم الخط</label>
+                        <select id="fontSize">
+                            <option value="14">صغير (14px)</option>
+                            <option value="16" selected>متوسط (16px)</option>
+                            <option value="18">كبير (18px)</option>
+                            <option value="20">كبير جداً (20px)</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>لون النص</label>
+                        <div class="color-picker">
+                            <div class="color-option active" style="background-color: #000000;" data-color="#000000"></div>
+                            <div class="color-option" style="background-color: #ff0000;" data-color="#ff0000"></div>
+                            <div class="color-option" style="background-color: #0000ff;" data-color="#0000ff"></div>
+                            <div class="color-option" style="background-color: #008000;" data-color="#008000"></div>
+                            <div class="color-option" style="background-color: #ffffff; border: 1px solid #ccc;" data-color="#ffffff"></div>
+                        </div>
+                    </div>
+                    
+                    <button id="addTextToImageBtn" class="btn">
+                        <span>➕</span> إضافة النص إلى الصورة
+                    </button>
+                </div>
+                
+                <!-- إضافة التوقيع -->
+                <div id="addSignatureTab" class="tab-content hidden">
+                    <div class="form-group">
+                        <label>ارسم توقيعك هنا</label>
+                        <div class="signature-pad-container">
+                            <canvas id="signaturePad" class="signature-pad"></canvas>
+                        </div>
+                    </div>
+                    
+                    <div class="signature-controls">
+                        <button id="clearSignatureBtn" class="btn btn-outline">
+                            <span>🧹</span> مسح التوقيع
+                        </button>
+                        <button id="addSignatureToImageBtn" class="btn">
+                            <span>➕</span> إضافة التوقيع
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- تحريك العناصر -->
+                <div id="moveElementsTab" class="tab-content hidden">
+                    <div class="form-group">
+                        <p>اسحب النصوص والتوقيعات لوضعها في المكان المناسب</p>
+                        <p class="upload-subtext">انقر واسحب أي عنصر لتحريكه</p>
+                    </div>
+                </div>
+                
+                <!-- تحميل PDF -->
+                <div id="downloadPdfTab" class="tab-content hidden">
+                    <div class="pdf-options">
+                        <div class="form-group">
+                            <label>خيارات تحميل PDF</label>
+                            <div class="pdf-info">
+                                <p>سيتم إنشاء ملف PDF يحتوي على جميع الصفحات مع النصوص والتوقيعات المضافة</p>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>معاينة PDF</label>
+                            <div class="pdf-preview" id="pdfPreview">
+                                <p>سيتم إنشاء ملف PDF يحتوي على <span id="pageCount">0</span> صفحة</p>
+                            </div>
+                        </div>
+                        
+                        <button id="createPdfBtn" class="btn btn-success">
+                            <span>📄</span> إنشاء وتحميل PDF
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card hidden" id="previewSection">
+                <div class="section-title">
+                    <span>🖼️</span>
+                    <span>الصور المحولة</span>
+                </div>
+                
+                <div class="page-controls" id="pageControls">
+                    <div class="page-info" id="pageInfo">الصفحة 1 من 1</div>
+                    <div>
+                        <button id="prevPageBtn" class="btn btn-outline btn-sm">السابق</button>
+                        <button id="nextPageBtn" class="btn btn-outline btn-sm">التالي</button>
+                    </div>
+                </div>
+                
+                <div id="imagesContainer">
+                    <div class="empty-state" id="emptyState">
+                        <div class="empty-icon">📷</div>
+                        <p>لا توجد صور معروضة بعد</p>
+                        <p>قم بتحميل ملف PDF لتحويله إلى صور</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="instructions">
+                <h3>
+                    <span>💡</span>
+                    كيفية الاستخدام
+                </h3>
+                <ol>
+                    <li>انقر على منطقة التحميل لاختيار ملف PDF</li>
+                    <li>انتظر حتى يتم المعالجة</li>
+                    <li>استخدم أدوات النص أو التوقيع لإضافتها إلى PDF</li>
+                    <li>اسحب العناصر لوضعها وتحريك النص او التوقيع في المكان المناسب</li>
+                    <li>استخدم تبويب "تحميل PDF" لحفظ الملف PDF جديد</li>
+                    <li>انقر على "تحميل الصور" لحفظها في جهازك</li>
+                </ol>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // تهيئة مكتبة PDF.js
+        pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.4.120/pdf.worker.min.js';
+        
+        // المتغيرات العامة
+        let pdfDoc = null;
+        let currentPage = 1;
+        let totalPages = 1;
+        let imagesData = [];
+        let activeTool = 'addText';
+        let textColor = '#000000';
+        let draggedElement = null;
+        let isDrawing = false;
+        let signatureCanvas, signatureCtx;
+        let lastX, lastY;
+        
+        // عناصر DOM
+        const uploadArea = document.getElementById('uploadArea');
+        const pdfInput = document.getElementById('pdfInput');
+        const loadingIndicator = document.getElementById('loadingIndicator');
+        const imagesContainer = document.getElementById('imagesContainer');
+        const emptyState = document.getElementById('emptyState');
+        const pageControls = document.getElementById('pageControls');
+        const pageInfo = document.getElementById('pageInfo');
+        const prevPageBtn = document.getElementById('prevPageBtn');
+        const nextPageBtn = document.getElementById('nextPageBtn');
+        const downloadAllBtn = document.getElementById('downloadAllBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const textTools = document.getElementById('textTools');
+        const previewSection = document.getElementById('previewSection');
+        const textInput = document.getElementById('textInput');
+        const fontSizeSelect = document.getElementById('fontSize');
+        const addTextToImageBtn = document.getElementById('addTextToImageBtn');
+        const colorOptions = document.querySelectorAll('.color-option');
+        const tabs = document.querySelectorAll('.tab');
+        const tabContents = document.querySelectorAll('.tab-content');
+        const clearSignatureBtn = document.getElementById('clearSignatureBtn');
+        const addSignatureToImageBtn = document.getElementById('addSignatureToImageBtn');
+        const createPdfBtn = document.getElementById('createPdfBtn');
+        const pdfPreview = document.getElementById('pdfPreview');
+        const pageCount = document.getElementById('pageCount');
+        
+        // أحداث التحميل
+        uploadArea.addEventListener('click', () => pdfInput.click());
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.style.backgroundColor = 'rgba(67, 97, 238, 0.1)';
+        });
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.style.backgroundColor = '';
+        });
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.style.backgroundColor = '';
+            if (e.dataTransfer.files.length > 0) {
+                handlePdfFile(e.dataTransfer.files[0]);
+            }
+        });
+        
+        pdfInput.addEventListener('change', (e) => {
+            if (e.target.files.length > 0) {
+                handlePdfFile(e.target.files[0]);
+            }
+        });
+        
+        // تبديل التبويبات
+        tabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                tabs.forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+                activeTool = tab.getAttribute('data-tab');
+                
+                // إظهار المحتوى المناسب
+                tabContents.forEach(content => {
+                    content.classList.add('hidden');
+                });
+                
+                // إظهار المحتوى المحدد فقط
+                const activeTabContent = document.getElementById(`${activeTool}Tab`);
+                if (activeTabContent) {
+                    activeTabContent.classList.remove('hidden');
+                }
+                
+                // إذا كان التبويب هو التوقيع، تأكد من تهيئة لوحة التوقيع
+                if (activeTool === 'addSignature') {
+                    setTimeout(initSignaturePad, 100);
+                }
+                
+                // إذا كان التبويب هو تحميل PDF، قم بتحديث المعاينة
+                if (activeTool === 'downloadPdf') {
+                    updatePdfPreview();
+                }
+            });
+        });
+        
+        // تهيئة لوحة التوقيع
+        function initSignaturePad() {
+            signatureCanvas = document.getElementById('signaturePad');
+            if (!signatureCanvas) return;
+            
+            signatureCtx = signatureCanvas.getContext('2d');
+            
+            // تعيين حجم اللوحة بناءً على الحاوية
+            const container = signatureCanvas.parentElement;
+            signatureCanvas.width = container.clientWidth;
+            signatureCanvas.height = container.clientHeight;
+            
+            // إعداد خصائص الرسم
+            signatureCtx.lineWidth = 3;
+            signatureCtx.lineCap = 'round';
+            signatureCtx.lineJoin = 'round';
+            signatureCtx.strokeStyle = '#000000';
+            
+            // جعل الخلفية شفافة
+            signatureCtx.clearRect(0, 0, signatureCanvas.width, signatureCanvas.height);
+            
+            // إضافة أحداث الرسم للماوس
+            signatureCanvas.addEventListener('mousedown', startDrawing);
+            signatureCanvas.addEventListener('mousemove', draw);
+            signatureCanvas.addEventListener('mouseup', stopDrawing);
+            signatureCanvas.addEventListener('mouseout', stopDrawing);
+            
+            // أحداث اللمس
+            signatureCanvas.addEventListener('touchstart', startDrawingTouch);
+            signatureCanvas.addEventListener('touchmove', drawTouch);
+            signatureCanvas.addEventListener('touchend', stopDrawing);
+        }
+        
+        function startDrawing(e) {
+            isDrawing = true;
+            const rect = signatureCanvas.getBoundingClientRect();
+            lastX = e.clientX - rect.left;
+            lastY = e.clientY - rect.top;
+            
+            // بدء مسار جديد
+            signatureCtx.beginPath();
+            signatureCtx.moveTo(lastX, lastY);
+        }
+        
+        function draw(e) {
+            if (!isDrawing) return;
+            
+            const rect = signatureCanvas.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            
+            signatureCtx.lineTo(x, y);
+            signatureCtx.stroke();
+            
+            lastX = x;
+            lastY = y;
+        }
+        
+        function stopDrawing() {
+            isDrawing = false;
+        }
+        
+        function startDrawingTouch(e) {
+            e.preventDefault();
+            const touch = e.touches[0];
+            const rect = signatureCanvas.getBoundingClientRect();
+            lastX = touch.clientX - rect.left;
+            lastY = touch.clientY - rect.top;
+            
+            isDrawing = true;
+            signatureCtx.beginPath();
+            signatureCtx.moveTo(lastX, lastY);
+        }
+        
+        function drawTouch(e) {
+            if (!isDrawing) return;
+            e.preventDefault();
+            
+            const touch = e.touches[0];
+            const rect = signatureCanvas.getBoundingClientRect();
+            const x = touch.clientX - rect.left;
+            const y = touch.clientY - rect.top;
+            
+            signatureCtx.lineTo(x, y);
+            signatureCtx.stroke();
+            
+            lastX = x;
+            lastY = y;
+        }
+        
+        // مسح التوقيع
+        clearSignatureBtn.addEventListener('click', () => {
+            if (signatureCtx) {
+                signatureCtx.clearRect(0, 0, signatureCanvas.width, signatureCanvas.height);
+            }
+        });
+        
+        // تحديث معاينة PDF
+        function updatePdfPreview() {
+            if (!imagesData.length) {
+                pdfPreview.innerHTML = '<p>لا توجد صفحات لعرضها في المعاينة</p>';
+                return;
+            }
+            
+            pageCount.textContent = imagesData.length;
+        }
+        
+        // إنشاء وتحميل PDF
+        createPdfBtn.addEventListener('click', async () => {
+            if (!imagesData.length) {
+                alert('لا توجد صفحات لإنشاء PDF');
+                return;
+            }
+            
+            // إظهار مؤشر التحميل
+            loadingIndicator.style.display = 'block';
+            
+            try {
+                // إنشاء مستند PDF جديد
+                const { jsPDF } = window.jspdf;
+                const pdf = new jsPDF();
+                
+                // إضافة كل صفحة إلى PDF
+                for (let i = 0; i < imagesData.length; i++) {
+                    const pageImage = imagesData[i];
+                    
+                    // الحصول على الصورة مع العناصر المضافة
+                    const imageContent = document.getElementById(`image-content-${pageImage.pageNumber}`);
+                    if (!imageContent) continue;
+                    
+                    try {
+                        // استخدام html2canvas لالتقاط الصورة مع العناصر المضافة
+                        const canvas = await html2canvas(imageContent, {
+                            backgroundColor: null,
+                            useCORS: true,
+                            allowTaint: true,
+                            scale: 2 // زيادة الدقة
+                        });
+                        
+                        // تحويل canvas إلى صورة
+                        const imageData = canvas.toDataURL('image/jpeg', 0.9);
+                        
+                        // إضافة الصورة إلى PDF
+                        if (i > 0) {
+                            pdf.addPage();
+                        }
+                        
+                        // حساب أبعاد الصفحة
+                        const pageWidth = pdf.internal.pageSize.getWidth();
+                        const pageHeight = pdf.internal.pageSize.getHeight();
+                        
+                        // إضافة الصورة لتملأ الصفحة مع الحفاظ على التناسب
+                        pdf.addImage(imageData, 'JPEG', 0, 0, pageWidth, pageHeight);
+                        
+                    } catch (error) {
+                        console.error(`خطأ في التقاط الصفحة ${pageImage.pageNumber}:`, error);
+                        // إذا فشل html2canvas، استخدم الصورة الأصلية
+                        if (i > 0) {
+                            pdf.addPage();
+                        }
+                        
+                        const pageWidth = pdf.internal.pageSize.getWidth();
+                        const pageHeight = pdf.internal.pageSize.getHeight();
+                        pdf.addImage(pageImage.dataUrl, 'PNG', 0, 0, pageWidth, pageHeight);
+                    }
+                }
+                
+                // تحميل PDF
+                pdf.save('المستند_المعدل.pdf');
+                
+            } catch (error) {
+                console.error('خطأ في إنشاء PDF:', error);
+                alert('حدث خطأ أثناء إنشاء ملف PDF');
+            } finally {
+                loadingIndicator.style.display = 'none';
+            }
+        });
+        
+        // معالجة ملف PDF
+        async function handlePdfFile(file) {
+            if (file.type !== 'application/pdf') {
+                alert('الرجاء تحميل ملف PDF فقط');
+                return;
+            }
+            
+            try {
+                // إظهار مؤشر التحميل
+                loadingIndicator.style.display = 'block';
+                emptyState.style.display = 'none';
+                imagesContainer.innerHTML = '';
+                
+                const arrayBuffer = await file.arrayBuffer();
+                pdfDoc = await pdfjsLib.getDocument(arrayBuffer).promise;
+                totalPages = pdfDoc.numPages;
+                
+                // تحويل جميع الصفحات إلى صور
+                await convertAllPagesToImages();
+                
+                // إخفاء مؤشر التحميل
+                loadingIndicator.style.display = 'none';
+                
+                // إظهار أدوات النص ومعاينة الصور
+                textTools.classList.remove('hidden');
+                previewSection.classList.remove('hidden');
+                
+                // تفعيل الأزرار
+                downloadAllBtn.disabled = false;
+                resetBtn.disabled = false;
+                
+                // عرض عناصر التحكم بالصفحات إذا كان هناك أكثر من صفحة
+                if (totalPages > 1) {
+                    pageControls.style.display = 'flex';
+                    updatePageInfo();
+                } else {
+                    pageControls.style.display = 'none';
+                }
+                
+                // عرض الصفحة الأولى
+                showPage(1);
+                
+            } catch (error) {
+                console.error('خطأ في تحميل ملف PDF:', error);
+                alert('حدث خطأ أثناء تحميل ملف PDF. تأكد من أن الملف صالح.');
+                loadingIndicator.style.display = 'none';
+                emptyState.style.display = 'block';
+            }
+        }
+        
+        // تحويل جميع صفحات PDF إلى صور
+        async function convertAllPagesToImages() {
+            imagesData = [];
+            
+            for (let i = 1; i <= totalPages; i++) {
+                try {
+                    const page = await pdfDoc.getPage(i);
+                    const viewport = page.getViewport({ scale: 1.8 });
+                    
+                    const canvas = document.createElement('canvas');
+                    const ctx = canvas.getContext('2d');
+                    canvas.height = viewport.height;
+                    canvas.width = viewport.width;
+                    
+                    const renderContext = {
+                        canvasContext: ctx,
+                        viewport: viewport
+                    };
+                    
+                    await page.render(renderContext).promise;
+                    
+                    // حفظ بيانات الصورة
+                    const imageData = canvas.toDataURL('image/png');
+                    imagesData.push({
+                        pageNumber: i,
+                        dataUrl: imageData,
+                        textElements: [],
+                        signatureElements: []
+                    });
+                    
+                } catch (error) {
+                    console.error(`خطأ في تحويل الصفحة ${i}:`, error);
+                }
+            }
+        }
+        
+        // عرض صفحة محددة
+        function showPage(pageNum) {
+            if (pageNum < 1 || pageNum > totalPages) return;
+            
+            currentPage = pageNum;
+            updatePageInfo();
+            
+            // مسح المحتوى الحالي
+            imagesContainer.innerHTML = '';
+            
+            // إيجاد صورة الصفحة المطلوبة
+            const pageImage = imagesData.find(img => img.pageNumber === pageNum);
+            
+            if (pageImage) {
+                const imageContainer = document.createElement('div');
+                imageContainer.className = 'image-container';
+                
+                const imageHeader = document.createElement('div');
+                imageHeader.className = 'image-header';
+                imageHeader.innerHTML = `
+                    <span>الصفحة ${pageNum}</span>
+                    <button class="btn-outline btn-sm" onclick="addTextAtCenter(${pageNum})">إضافة نص</button>
+                `;
+                
+                const imageContent = document.createElement('div');
+                imageContent.className = 'image-content';
+                imageContent.id = `image-content-${pageNum}`;
+                
+                const img = document.createElement('img');
+                img.src = pageImage.dataUrl;
+                img.alt = `صفحة PDF ${pageNum}`;
+                img.style.width = '100%';
+                
+                // إضافة الصورة أولاً ثم العناصر بعد تحميلها
+                img.onload = function() {
+                    // إضافة العناصر النصية الموجودة مسبقًا
+                    pageImage.textElements.forEach(textEl => {
+                        addTextElementToImage(textEl, pageNum);
+                    });
+                    
+                    // إضافة عناصر التوقيع الموجودة مسبقًا
+                    pageImage.signatureElements.forEach(sigEl => {
+                        addSignatureElementToImage(sigEl, pageNum);
+                    });
+                };
+                
+                imageContent.appendChild(img);
+                imageContainer.appendChild(imageHeader);
+                imageContainer.appendChild(imageContent);
+                
+                imagesContainer.appendChild(imageContainer);
+            }
+        }
+        
+        // تحديث معلومات الصفحة
+        function updatePageInfo() {
+            pageInfo.textContent = `الصفحة ${currentPage} من ${totalPages}`;
+            
+            // تعطيل أزرار التنقل عند الحدود
+            prevPageBtn.disabled = currentPage === 1;
+            nextPageBtn.disabled = currentPage === totalPages;
+        }
+        
+        // التنقل بين الصفحات
+        prevPageBtn.addEventListener('click', () => {
+            if (currentPage > 1) {
+                showPage(currentPage - 1);
+            }
+        });
+        
+        nextPageBtn.addEventListener('click', () => {
+            if (currentPage < totalPages) {
+                showPage(currentPage + 1);
+            }
+        });
+        
+        // اختيار الألوان
+        colorOptions.forEach(option => {
+            option.addEventListener('click', () => {
+                colorOptions.forEach(opt => opt.classList.remove('active'));
+                option.classList.add('active');
+                textColor = option.getAttribute('data-color');
+            });
+        });
+        
+        // إضافة نص إلى الصورة
+        addTextToImageBtn.addEventListener('click', () => {
+            const text = textInput.value.trim();
+            if (!text) {
+                alert('الرجاء إدخال نص');
+                return;
+            }
+            
+            addTextAtCenter(currentPage);
+            textInput.value = ''; // مسح حقل النص بعد الإضافة
+        });
+        
+        // إضافة نص في منتصف الصورة
+        function addTextAtCenter(pageNum) {
+            const text = textInput.value.trim();
+            if (!text) {
+                alert('الرجاء إدخال نص أولاً');
+                return;
+            }
+            
+            const pageImage = imagesData.find(img => img.pageNumber === pageNum);
+            if (!pageImage) return;
+            
+            const imageContent = document.getElementById(`image-content-${pageNum}`);
+            const imgElement = imageContent.querySelector('img');
+            
+            if (!imgElement) return;
+            
+            // حساب المركز
+            const centerX = (imgElement.offsetWidth / 2) - 100;
+            const centerY = (imgElement.offsetHeight / 2) - 20;
+            
+            // إنشاء عنصر النص
+            const textElement = {
+                id: Date.now().toString(),
+                text: text,
+                fontSize: fontSizeSelect.value,
+                color: textColor,
+                x: centerX,
+                y: centerY
+            };
+            
+            // إضافة العنصر إلى البيانات
+            pageImage.textElements.push(textElement);
+            
+            // إضافة العنصر إلى الواجهة
+            addTextElementToImage(textElement, pageNum);
+        }
+        
+        // إضافة عنصر نصي إلى الصورة
+        function addTextElementToImage(textElement, pageNum) {
+            const imageContent = document.getElementById(`image-content-${pageNum}`);
+            
+            const textEl = document.createElement('div');
+            textEl.className = 'text-element';
+            textEl.id = `text-${textElement.id}`;
+            textEl.textContent = textElement.text;
+            textEl.style.color = textElement.color;
+            textEl.style.fontSize = `${textElement.fontSize}px`;
+            textEl.style.left = `${textElement.x}px`;
+            textEl.style.top = `${textElement.y}px`;
+            // تم إزالة font-weight لجعل النص عادي السماكة
+            
+            // إضافة عناصر التحكم
+            const controls = document.createElement('div');
+            controls.className = 'element-controls';
+            
+            const editBtn = document.createElement('button');
+            editBtn.innerHTML = '✏️';
+            editBtn.title = 'تعديل النص';
+            editBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const newText = prompt('عدل النص:', textEl.textContent);
+                if (newText !== null) {
+                    textEl.textContent = newText;
+                    // تحديث البيانات
+                    const pageImage = imagesData.find(img => img.pageNumber === pageNum);
+                    const element = pageImage.textElements.find(el => el.id === textElement.id);
+                    if (element) {
+                        element.text = newText;
+                    }
+                }
+            });
+            
+            const deleteBtn = document.createElement('button');
+            deleteBtn.innerHTML = '🗑️';
+            deleteBtn.title = 'حذف النص';
+            deleteBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                textEl.remove();
+                // حذف من البيانات
+                const pageImage = imagesData.find(img => img.pageNumber === pageNum);
+                pageImage.textElements = pageImage.textElements.filter(el => el.id !== textElement.id);
+            });
+            
+            controls.appendChild(editBtn);
+            controls.appendChild(deleteBtn);
+            textEl.appendChild(controls);
+            
+            // جعل العنصر قابلاً للسحب
+            makeElementDraggable(textEl, textElement.id, pageNum, 'text');
+            
+            imageContent.appendChild(textEl);
+        }
+        
+        // إضافة توقيع إلى الصورة
+        addSignatureToImageBtn.addEventListener('click', () => {
+            // التحقق من وجود توقيع
+            if (!signatureCanvas || signatureCanvas.width === 0) {
+                alert('الرجاء رسم توقيع أولاً');
+                return;
+            }
+            
+            // التحقق من وجود رسم على اللوحة
+            const imageData = signatureCtx.getImageData(0, 0, signatureCanvas.width, signatureCanvas.height);
+            const isEmpty = !imageData.data.some(channel => channel !== 0);
+            
+            if (isEmpty) {
+                alert('الرجاء رسم توقيع أولاً');
+                return;
+            }
+            
+            addSignatureAtCenter(currentPage);
+        });
+        
+        // إضافة توقيع في منتصف الصورة
+        function addSignatureAtCenter(pageNum) {
+            const pageImage = imagesData.find(img => img.pageNumber === pageNum);
+            if (!pageImage) return;
+            
+            const imageContent = document.getElementById(`image-content-${pageNum}`);
+            const imgElement = imageContent.querySelector('img');
+            
+            if (!imgElement) return;
+            
+            // إنشاء كانفاس مؤقت لاستخراج التوقيع بشفافية
+            const tempCanvas = document.createElement('canvas');
+            const tempCtx = tempCanvas.getContext('2d');
+            tempCanvas.width = signatureCanvas.width;
+            tempCanvas.height = signatureCanvas.height;
+            
+            // نسخ التوقيع إلى الكانفاس المؤقت بشفافية
+            tempCtx.drawImage(signatureCanvas, 0, 0);
+            
+            // الحصول على بيانات التوقيع بشفافية
+            const signatureDataUrl = tempCanvas.toDataURL('image/png');
+            
+            // حساب المركز
+            const centerX = (imgElement.offsetWidth / 2) - 75;
+            const centerY = (imgElement.offsetHeight / 2) - 40;
+            
+            // إنشاء عنصر التوقيع
+            const signatureElement = {
+                id: Date.now().toString(),
+                dataUrl: signatureDataUrl,
+                x: centerX,
+                y: centerY
+            };
+            
+            // إضافة العنصر إلى البيانات
+            pageImage.signatureElements.push(signatureElement);
+            
+            // إضافة العنصر إلى الواجهة
+            addSignatureElementToImage(signatureElement, pageNum);
+            
+            // مسح لوحة التوقيع بعد الإضافة
+            signatureCtx.clearRect(0, 0, signatureCanvas.width, signatureCanvas.height);
+        }
+        
+        // إضافة عنصر توقيع إلى الصورة
+        function addSignatureElementToImage(signatureElement, pageNum) {
+            const imageContent = document.getElementById(`image-content-${pageNum}`);
+            
+            const sigEl = document.createElement('div');
+            sigEl.className = 'signature-element';
+            sigEl.id = `signature-${signatureElement.id}`;
+            sigEl.style.left = `${signatureElement.x}px`;
+            sigEl.style.top = `${signatureElement.y}px`;
+            
+            const img = document.createElement('img');
+            img.src = signatureElement.dataUrl;
+            img.alt = 'توقيع';
+            
+            // إضافة عناصر التحكم
+            const controls = document.createElement('div');
+            controls.className = 'element-controls';
+            
+            const deleteBtn = document.createElement('button');
+            deleteBtn.innerHTML = '🗑️';
+            deleteBtn.title = 'حذف التوقيع';
+            deleteBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                sigEl.remove();
+                // حذف من البيانات
+                const pageImage = imagesData.find(img => img.pageNumber === pageNum);
+                pageImage.signatureElements = pageImage.signatureElements.filter(el => el.id !== signatureElement.id);
+            });
+            
+            controls.appendChild(deleteBtn);
+            sigEl.appendChild(controls);
+            sigEl.appendChild(img);
+            
+            // جعل العنصر قابلاً للسحب
+            makeElementDraggable(sigEl, signatureElement.id, pageNum, 'signature');
+            
+            imageContent.appendChild(sigEl);
+        }
+        
+        // جعل العنصر قابلاً للسحب
+        function makeElementDraggable(element, elementId, pageNum, type) {
+            element.addEventListener('mousedown', startDrag);
+            element.addEventListener('touchstart', startDragTouch);
+            
+            function startDrag(e) {
+                if (activeTool !== 'moveElements') return;
+                
+                draggedElement = element;
+                const rect = element.getBoundingClientRect();
+                
+                if (e.type === 'mousedown') {
+                    offsetX = e.clientX - rect.left;
+                    offsetY = e.clientY - rect.top;
+                    document.addEventListener('mousemove', drag);
+                    document.addEventListener('mouseup', stopDrag);
+                }
+            }
+            
+            function startDragTouch(e) {
+                if (activeTool !== 'moveElements') return;
+                e.preventDefault();
+                
+                draggedElement = element;
+                const touch = e.touches[0];
+                const rect = element.getBoundingClientRect();
+                
+                offsetX = touch.clientX - rect.left;
+                offsetY = touch.clientY - rect.top;
+                
+                document.addEventListener('touchmove', dragTouch);
+                document.addEventListener('touchend', stopDrag);
+            }
+            
+            function drag(e) {
+                if (!draggedElement) return;
+                
+                const containerRect = draggedElement.parentElement.getBoundingClientRect();
+                const x = e.clientX - containerRect.left - offsetX;
+                const y = e.clientY - containerRect.top - offsetY;
+                
+                // التأكد من أن العنصر يبقى داخل الحاوية
+                if (x >= 0 && x <= containerRect.width - draggedElement.offsetWidth &&
+                    y >= 0 && y <= containerRect.height - draggedElement.offsetHeight) {
+                    draggedElement.style.left = `${x}px`;
+                    draggedElement.style.top = `${y}px`;
+                    
+                    // تحديث البيانات
+                    const pageImage = imagesData.find(img => img.pageNumber === pageNum);
+                    if (type === 'text') {
+                        const textElement = pageImage.textElements.find(el => el.id === elementId);
+                        if (textElement) {
+                            textElement.x = x;
+                            textElement.y = y;
+                        }
+                    } else if (type === 'signature') {
+                        const signatureElement = pageImage.signatureElements.find(el => el.id === elementId);
+                        if (signatureElement) {
+                            signatureElement.x = x;
+                            signatureElement.y = y;
+                        }
+                    }
+                }
+            }
+            
+            function dragTouch(e) {
+                if (!draggedElement) return;
+                e.preventDefault();
+                
+                const touch = e.touches[0];
+                const containerRect = draggedElement.parentElement.getBoundingClientRect();
+                const x = touch.clientX - containerRect.left - offsetX;
+                const y = touch.clientY - containerRect.top - offsetY;
+                
+                // التأكد من أن العنصر يبقى داخل الحاوية
+                if (x >= 0 && x <= containerRect.width - draggedElement.offsetWidth &&
+                    y >= 0 && y <= containerRect.height - draggedElement.offsetHeight) {
+                    draggedElement.style.left = `${x}px`;
+                    draggedElement.style.top = `${y}px`;
+                    
+                    // تحديث البيانات
+                    const pageImage = imagesData.find(img => img.pageNumber === pageNum);
+                    if (type === 'text') {
+                        const textElement = pageImage.textElements.find(el => el.id === elementId);
+                        if (textElement) {
+                            textElement.x = x;
+                            textElement.y = y;
+                        }
+                    } else if (type === 'signature') {
+                        const signatureElement = pageImage.signatureElements.find(el => el.id === elementId);
+                        if (signatureElement) {
+                            signatureElement.x = x;
+                            signatureElement.y = y;
+                        }
+                    }
+                }
+            }
+            
+            function stopDrag() {
+                draggedElement = null;
+                document.removeEventListener('mousemove', drag);
+                document.removeEventListener('touchmove', dragTouch);
+                document.removeEventListener('mouseup', stopDrag);
+                document.removeEventListener('touchend', stopDrag);
+            }
+        }
+        
+        // تحميل الصور مع النصوص والتوقيعات
+        downloadAllBtn.addEventListener('click', async () => {
+            if (imagesData.length === 0) {
+                alert('لا توجد صور للتحميل');
+                return;
+            }
+            
+            // إظهار مؤشر التحميل
+            loadingIndicator.style.display = 'block';
+            
+            try {
+                // تحميل كل صورة على حدة مع العناصر المضافة
+                for (const image of imagesData) {
+                    await downloadImageWithElements(image.pageNumber);
+                }
+                
+                // إشعار للمستخدم
+                alert(`تم تحميل ${imagesData.length} صورة بنجاح`);
+            } catch (error) {
+                console.error('خطأ في تحميل الصور:', error);
+                alert('حدث خطأ أثناء تحميل الصور');
+            } finally {
+                loadingIndicator.style.display = 'none';
+            }
+        });
+        
+        // تحميل صورة مع العناصر المضافة
+        async function downloadImageWithElements(pageNum) {
+            const pageImage = imagesData.find(img => img.pageNumber === pageNum);
+            if (!pageImage) return;
+            
+            const imageContent = document.getElementById(`image-content-${pageNum}`);
+            if (!imageContent) return;
+            
+            try {
+                // استخدام html2canvas لالتقاط الصورة مع العناصر المضافة
+                const canvas = await html2canvas(imageContent, {
+                    backgroundColor: null,
+                    useCORS: true,
+                    allowTaint: true,
+                    scale: 2 // زيادة الدقة
+                });
+                
+                // تحويل canvas إلى صورة
+                const imageData = canvas.toDataURL('image/png');
+                
+                // تحميل الصورة
+                const link = document.createElement('a');
+                link.href = imageData;
+                link.download = `صفحة_${pageNum}_مع_النصوص_والتوقيعات.png`;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+            } catch (error) {
+                console.error(`خطأ في تحميل الصفحة ${pageNum}:`, error);
+                // إذا فشل html2canvas، قم بتحميل الصورة الأصلية فقط
+                const link = document.createElement('a');
+                link.href = pageImage.dataUrl;
+                link.download = `صفحة_${pageNum}.png`;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+            }
+        }
+        
+        // إعادة تعيين الصفحة
+        resetBtn.addEventListener('click', () => {
+            if (confirm('هل تريد حذف جميع الصور وإعادة البدء؟')) {
+                // إعادة تعيين جميع المتغيرات
+                pdfDoc = null;
+                currentPage = 1;
+                totalPages = 1;
+                imagesData = [];
+                
+                // إعادة تعيين واجهة المستخدم
+                imagesContainer.innerHTML = '';
+                emptyState.style.display = 'block';
+                pageControls.style.display = 'none';
+                textTools.classList.add('hidden');
+                previewSection.classList.add('hidden');
+                downloadAllBtn.disabled = true;
+                resetBtn.disabled = true;
+                pdfInput.value = '';
+                textInput.value = '';
+                
+                // مسح لوحة التوقيع
+                if (signatureCtx) {
+                    signatureCtx.clearRect(0, 0, signatureCanvas.width, signatureCanvas.height);
+                }
+            }
+        });
+        
+        // تهيئة التطبيق
+        window.addEventListener('load', () => {
+            // تهيئة لوحة التوقيع عند التحميل
+            initSignaturePad();
+        });
+    </script>
+</body>
+</html>
